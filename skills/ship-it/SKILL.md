@@ -63,7 +63,7 @@ Stop here, with the summary and no pull request, when either is true:
 - a confirmed Critical or High finding remains unfixed. An unverified one never stops it, nor does a finding about missing tests in a repository with no test setup;
 - a test or check fails and you could not repair it. Include the failing output.
 
-Otherwise continue. Every remaining finding, the unverified Lows below the floor, a last batch of fixes that was not reviewed again, and any part you had no means to test (no test setup, the application cannot start) go in the summary and in the pull request's "Special things to note", in at most three short bullets; the unverified Lows share one bullet, as `title (path:line)` entries. Check the published body against your ledger: every remaining finding is there, and an unverified one is named as such.
+Otherwise continue. Every remaining finding, the unverified Lows below the floor, a last batch of fixes that was not reviewed again, and any part you had no means to test (no test setup, the application cannot start) go in the summary and in the pull request's "Special things to note", in at most three short bullets; the unverified Lows share one bullet, as `title (path:line)` entries, which may run as long as they need. Check the published body against your ledger: every remaining finding is there, and an unverified one is named as such.
 
 ## 6. Open the pull request
 
