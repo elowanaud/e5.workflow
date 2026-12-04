@@ -1,6 +1,6 @@
 ---
 name: to-pr
-description: Create or update the GitHub pull request for the current branch, write its description, attach visuals when the UI changes, then babysit it until it is ready to merge.
+description: Use when asked to open, update, or babysit a PR, or get a branch ready to merge.
 ---
 
 Take a branch whose code is already written to a GitHub pull request that is ready to merge. Writing the feature is not this skill's job: only fix what review and CI require. Always babysit; there is no option to skip it. Never merge.
@@ -13,7 +13,7 @@ Commands in the references use these values. Shell state does not persist betwee
 
 ## 1. Find the PR and the goal
 
-1. `git fetch --all`. Look for an open PR for this branch: `gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number,url,isDraft,baseRefName,headRepositoryOwner,title,body,labels`. Keep only the PR whose head owner is the owner of the remote you push to: a fork can use the same branch name. Skip this lookup while you are still on the base branch.
+1. `git fetch "$UPSTREAM"`, plus the remote you push to when it differs (a fork). Look for an open PR for this branch: `gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number,url,isDraft,baseRefName,headRepositoryOwner,title,body,labels`. Keep only the PR whose head owner is the owner of the remote you push to: a fork can use the same branch name. Skip this lookup while you are still on the base branch.
 2. Base: the PR's `baseRefName` when a PR exists, otherwise `gh repo view "$REPO" --json defaultBranchRef -q .defaultBranchRef.name`.
 3. Goal: take it from the conversation. Otherwise infer it from the commits, the branch name and the linked issue. Ask the user when the Why stays unclear.
 
@@ -54,24 +54,20 @@ Read `references/visuals.md` when the diff touches anything a user can see: comp
 
 ## 6. Babysit
 
-Read `references/babysit.md` and `references/reviews.md`. Triage every current check, review, top-level comment, unresolved thread and BEHIND or DIRTY state, handling each like the events below (the watcher only reports what comes after it starts), and check the merge gate: if it already passes, or only a human approval or a human thread you already addressed remains, go to step 7. Otherwise wait with exactly one watcher: `watch_pull_request` when the harness provides it, otherwise `$SKILL/scripts/pr-wait`.
+Read `references/babysit.md` and `references/reviews.md`. Triage every current check, review, top-level comment, unresolved thread and BEHIND or DIRTY state, handling each like the events below (the watcher only reports what comes after it starts). When the stop condition of step 7 already holds, go to step 7. Otherwise wait with exactly one watcher: `watch_pull_request` when the harness provides it, otherwise `$SKILL/scripts/pr-wait`.
 
 On each event:
 
-- **CI failure or valid finding, small and in scope**: fix it, commit, push, reply if needed, and resolve the bot's thread.
-- **Real problem within this PR's goal, but the fix is too big**: stop and ask the user.
-- **False positive**: reply with the reason and resolve the bot's thread.
-- **Valid but outside this PR's goal, or grows it**: decline with a reason, resolve the bot's thread, and list it as a follow-up.
-- **BEHIND, conflicts, or the base moved under this PR's files**: `git fetch "$UPSTREAM" <base>`, rebase on `$UPSTREAM/<base>`, resolve every conflict yourself, run the relevant tests, and push with `--force-with-lease`. Ask only when both sides change the same behavior incompatibly and neither the code nor the PR's intent says which wins.
+- **Review, comment or thread**: decide and act as "Triage" in `references/reviews.md` says.
+- **CI failure**: as "CI failures" in `references/babysit.md` says.
+- **BEHIND, conflicts, or the base moved under this PR's files**: rebase and resolve every conflict yourself, as "Base branch and conflicts" in `references/babysit.md` says.
 - **Nothing to act on**: end the turn silently. Never post or say "still waiting".
-
-Never resolve a human reviewer's thread: reply and leave it to them.
 
 After a push or rebase that changes the shape of the change, or anything visible in the recorded views (base copy included), regenerate the `to-pr` block or the visuals. Not for a test or lint fix.
 
 ## 7. Stop
 
-A watcher's success is news, not the verdict. Check the merge gate in `references/babysit.md` yourself on the latest head. When it passes, or when only a human approval or a human thread you already addressed remains, stop the watcher (`unwatch_pull_request` or end `pr-wait`), and do the same before asking the user anything. Then report in a few lines:
+A watcher's success is news, not the verdict. Check the merge gate in `references/babysit.md` yourself on the latest head. The stop condition holds when the gate passes, or when only a human approval or a human thread you already addressed remains. Then stop the watcher (`unwatch_pull_request` or end `pr-wait`), and do the same before asking the user anything. Then report in a few lines:
 
 - the PR URL, the state of its checks, and what is still waiting on a human;
 - the conflicts you resolved: file and the side you chose;

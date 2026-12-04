@@ -1,6 +1,6 @@
 ---
 name: spec-it
-description: Turn a request into a complete spec of what is built and how it behaves, through an interview backed by codebase and web research.
+description: Use when asked to scope, spec, or plan a feature before coding, or to "spec it".
 ---
 
 Turn the user's request into a complete spec by interviewing them. The decisions are theirs: put each one to them with a recommendation, or state it as a default they can reject. Build nothing and write no file. The only deliverable is the report at the end.
