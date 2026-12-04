@@ -14,7 +14,7 @@ Each round is one self-contained HTML file showing variants A, B and C side by s
 ## Inside each variant
 
 - A variant is a full document inside its `<script type="text/html">`, with its own `<style>`. The iframe keeps its CSS from leaking into the other variants, and the block keeps the attributes of `<html>` and `<body>`. Set `lang` on `<html>` to the product's language. Inside the block, write every closing script tag as `<\/script>`, or it ends the block early. Fill each block by its id: a plain find-and-replace of `</body>` or `</style>` lands in the first variant.
-- Copy the token values from the ground sheet into CSS custom properties with the project's own names, then style only through them. No raw value that is not on the sheet.
+- From level 2, copy the token values from the ground sheet into CSS custom properties with the project's own names, then style only through them. No raw value that is not on the sheet. In free mode's first visual round, each variant uses its own direction's token set instead.
 - Load the project's fonts and images the same way the project does: its local files by absolute path, or the same remote URL. Load nothing else from the network: no CDN, no framework script, no remote images. Use inline SVG for icons, reproducing the project's icon set when it has one.
 - Draw the piece inside its real surroundings (sidebar, header, neighbouring content), static, so its width and context are true.
 - **Flow**: inside each variant, stack the flow's screens in order, each with a small step label, so the whole flow reads top to bottom. Later rounds keep every screen approved at the earlier level.
@@ -42,7 +42,7 @@ Then scan for these slips, with or without a browser; the checks above miss them
 
 | You notice | Fix |
 | --- | --- |
-| A hex, font or spacing value that is not on the ground sheet | Use the nearest token and list it as rounded |
+| From level 2, once the ground sheet exists, a hex, font or spacing value that is not on it | Use the nearest token and list it as rounded |
 | An existing component restyled "a bit better" | Reproduce it exactly as the project renders it |
 | Variants that differ only in accent colour or wording | Move one to a different position on the primary axis |
 | Lorem ipsum, three rows, "John Doe" | Real copy and the item count the page will really carry |

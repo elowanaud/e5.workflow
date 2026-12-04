@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: Review a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verify every finding (above an optional severity floor), and return one report. Use when the user asks to review a pull request, branch, commit, range or uncommitted diff. Reviews code only, never a plain text or spec.
+description: Review a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verify every finding (at or above an optional severity floor), and return one report. Use when the user asks to review a pull request, branch, commit, range or uncommitted diff. Reviews code only, never a plain text or spec.
 ---
 
 Review a code change with one sub-agent per relevant category, running in parallel. Verify every finding with an independent agent (when the caller sets a severity floor, only those rated at or above it), then merge and report. Change no file in the repository. The only deliverable is the report, written in the user's language. Two things matter: every reported finding is true, and the review finishes fast. Spend agents freely to get both.
@@ -87,7 +87,7 @@ Write it in the conversation, in this order:
 1. **Header**: the target (base and head), the categories run, and each skipped or not covered category with its reason.
 2. **Verdict**: **Block** if any Critical remains, **Ship with fixes** if any High, or any UNVERIFIED finding claimed High or Critical, remains or a category is not covered, **Ship** otherwise. Pre-existing findings do not count. Then the counts per severity.
 3. **One section per category**, the one holding the most severe finding first. Each finding, Low included, shows severity, location (repo-relative `path:line`), problem and the verifier's fix, never dropped (evidence and ids stay internal), by severity, then a "Pre-existing" subsection when there are any.
-4. **Footer**: spec deviations ("intended:" refutations that contradict the spec or plan), the UNVERIFIED findings with the fact each one needs, the findings the reviewers rated below the floor (title and location), and the number refuted at verification and cut by the cap.
+4. **Footer**: spec deviations ("intended:" refutations that contradict the spec or plan), the UNVERIFIED findings with the fact each one needs, the problems that skipped verification because every copy was rated below the floor (title and location), and the number refuted at verification and cut by the cap.
 
 ## Rules
 
