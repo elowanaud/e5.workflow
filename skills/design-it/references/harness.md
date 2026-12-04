@@ -24,14 +24,14 @@ Each round is one self-contained HTML file showing variants A, B and C side by s
 
 ## Building the variants in parallel
 
-The three variants share nothing but their inputs, so build them at once. First write down, yourself, the set from `rounds.md` (letter, name, position on the axis for each), the round's base (the approved or picked design) and the common changes. Then launch three sub-agents in one message, one per variant. A sub-agent does not read this skill, so each brief stands alone:
+The three variants share nothing but their inputs, so build them at once. First write down, yourself, the set from `rounds.md` (letter, name, position on the axis, researched product with its link, and from level 2 the role drawn, for each), the round's base (the approved or picked design) and the common changes. Then launch three sub-agents in one message, one per variant. A sub-agent does not read this skill, so each brief stands alone:
 
-- the brief from step 1 of `SKILL.md`, the level, the primary axis, its own position and the two others, so it stays clear of them, and the changes common to all three, which it applies but leaves out of its note (they go once in A's note);
+- the brief from step 1 of `SKILL.md`, the level, the primary axis, its own position, product and role and the two other positions, so it stays clear of them, the research summary, and the changes common to all three, which it applies but leaves out of its note (they go once in A's note);
 - the absolute paths of the ground sheet, this file, `floor.md`, `rounds.md` and the guideline files of the level, and the round's base;
-- that it writes one full document to `variant-<letter>.html` in the run folder, as "Inside each variant" says, plus `note-<letter>.md` holding its note in the user's language, and nothing else, never inside the project;
-- that it reports the new components, adapted components and rounded values it used.
+- that it writes one full document to `variant-<letter>.html` in the run folder, as "Inside each variant" says, with every closing script tag already written `<\/script>`, plus `note-<letter>.md` holding its note in the user's language, and nothing else, never inside the project;
+- that it reports the new components, adapted components and rounded values it used, and at level 3 the state names its `window.setState` accepts.
 
-Then copy the template, place each document in its block by id, fill the labels and notes, and run the checks below once on the assembled page. Fix any variant that drifts toward another's position or off the ground sheet. Without sub-agents, build the three yourself, one after the other.
+Then copy the template, place each document in its block by id (check that no plain `</script>` remains inside it), fill the labels, notes and state buttons, and run the checks below once on the assembled page. Fix any variant that drifts toward another's position or off the ground sheet. Without sub-agents, build the three yourself, one after the other.
 
 ## Checks before showing
 
@@ -42,7 +42,8 @@ Open the file and confirm:
 - All three iframes render and none is empty.
 - The width toggle and the theme toggle change every variant.
 - The console is clean.
-- The items of `floor.md` that apply at this level hold, in every state the variant draws (checked, unchecked, selected, error), contrast measured on the rendered pair.
+- The items of `floor.md` that apply at this level hold.
+- Contrast holds for text, control boundaries and focus indicators, in every state the variant draws (checked, unchecked, selected, error), measured on the rendered pair.
 - Every value each variant renders is on the ground sheet, any departure from a source call site is listed in the note, and each component kept as reused still matches its source call site.
 - The signals the brief asks for are visible at every width without scrolling sideways.
 
