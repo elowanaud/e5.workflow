@@ -63,7 +63,7 @@ Stop here, with the summary and no pull request, when either is true:
 - a confirmed Critical or High finding remains unfixed. An unverified one never stops it, nor does a finding about missing tests in a repository with no test setup;
 - a test or check fails and you could not repair it. Include the failing output.
 
-Otherwise continue. Every remaining finding, the unverified Lows below the floor, a last batch of fixes that was not reviewed again, and any part you had no means to test (no test setup, the application cannot start) go in the summary and in the pull request's "Special things to note", in at most three short bullets; the unverified Lows share one bullet, as `title (path:line)` entries, which may run as long as they need. Check the published body against your ledger: every remaining finding is there, and an unverified one is named as such.
+Otherwise continue. Every remaining finding, the unverified Lows below the floor, a last batch of fixes that was not reviewed again, and any part you had no means to test (no test setup, the application cannot start) go in the summary and in the pull request's "Special things to note", in at most three short bullets; the unverified Lows share one bullet, as `title (path:line)` entries, which may run as long as they need. Check the published body and your final summary against your ledger: every remaining finding is there, and an unverified one is named as such.
 
 ## 6. Open the pull request
 
@@ -92,6 +92,6 @@ Write it in the user's language, in this order:
 2. The pull request: its link, the state you observed (open and not merged, unless someone else closed or merged it), the state of its checks, and what still waits on a human. Or why there is none.
 3. What you implemented, and how you split it across sub-agents if you did.
 4. The proof: what you ran or looked at, and what it showed. Name any part you could not test.
-5. The review: number of passes, then findings fixed, dismissed with their reason, remaining with their severity, how many `review-it` refuted itself, and the unverified Lows below the floor. Say when the last fixes were not reviewed again.
+5. The review: number of passes, then findings fixed, dismissed with their reason, remaining with their severity, how many `review-it` refuted itself, and every unverified Low below the floor as `title (path:line)`. Say when the last fixes were not reviewed again.
 6. Follow-ups: pre-existing findings, and what you declined during the babysit.
 7. The decisions you made alone, and anything you left out or left uncommitted.

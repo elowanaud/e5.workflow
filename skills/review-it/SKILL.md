@@ -71,7 +71,7 @@ If the failure is proven and only its impact rests on a fact outside the reposit
 Read-only. Return exactly one line:
 <id> CONFIRMED NEW|PRE-EXISTING [severity: <corrected>] [location: <corrected>] [problem: <corrected>] [fix: <corrected>] | REFUTED | UNVERIFIED <the missing fact> — <proof with file:line>
 Finding:
-<the finding, verbatim>
+<the finding, verbatim and whole: every location and case it names>
 ```
 
 ## 4. Merge
@@ -87,7 +87,7 @@ Write it in the conversation, in this order:
 1. **Header**: the target (base and head), the categories run, and each skipped or not covered category with its reason.
 2. **Verdict**: **Block** if any Critical remains, **Ship with fixes** if any High, or any UNVERIFIED finding claimed High or Critical, remains or a category is not covered, **Ship** otherwise. Pre-existing findings do not count. Then the counts per severity.
 3. **One section per category**, the one holding the most severe finding first. Each finding, Low included, shows severity, location (repo-relative `path:line`), problem and the verifier's fix, never dropped (evidence and ids stay internal), by severity, then a "Pre-existing" subsection when there are any.
-4. **Footer**: spec deviations ("intended:" refutations that contradict the spec or plan), the UNVERIFIED findings with the fact each one needs, the problems that skipped verification because every copy was rated below the floor (title and location), and the number refuted at verification and cut by the cap.
+4. **Footer**: spec deviations ("intended:" refutations that contradict the spec or plan), the UNVERIFIED findings with the fact each one needs, the problems that skipped verification because every copy was rated below the floor (each with its title and the reviewer's `path:line`; before you report, account for every below-floor finding the reviewers returned: it is listed here, or it is a copy of a verified finding), and the number refuted at verification and cut by the cap.
 
 ## Rules
 
