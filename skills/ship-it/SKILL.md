@@ -47,7 +47,7 @@ Pin `BASE` once: the merge base of `HEAD` and the fetched base branch, which is 
 2. Sort what it reports:
    - **Confirmed, new**: in the 1st pass, fix it at any severity, Low included. From the 2nd pass, fix Medium and above, and record each Low as remaining. In both cases, unless the reference says not to.
    - **Pre-existing**: do not fix. List it as a follow-up.
-   - **Below the floor** (not verified): do not settle, fix or record it as remaining. Count it only.
+   - **Below the floor** (not verified): do not settle or fix it. List it by title and location as an unverified Low.
    - **Unverified**: open the code and settle it yourself. Real and new: sort it as a confirmed one. Real but already failing at `BASE`: a follow-up. Not real: dismiss it with a written reason. Impossible to settle: see the reference.
    - **Category not covered** (its reviewer failed): this pass is not clean, and the next pass covers it. A category `review-it` skipped with a reason is not one of these.
 3. Fix everything marked for fixing yourself, without sub-agents, since fixes often touch the same files. Prove (section 3), then commit the batch.
@@ -63,7 +63,7 @@ Stop here, with the summary and no pull request, when either is true:
 - a confirmed Critical or High finding remains unfixed. An unverified one never stops it, nor does a finding about missing tests in a repository with no test setup;
 - a test or check fails and you could not repair it. Include the failing output.
 
-Otherwise continue. Every remaining finding, a last batch of fixes that was not reviewed again, and any part you had no means to test (no test setup, the application cannot start) go in the summary and in the pull request's "Special things to note", in at most three short bullets. Check the published body against your ledger: every remaining finding is there, and an unverified one is named as such.
+Otherwise continue. Every remaining finding, the unverified Lows below the floor, a last batch of fixes that was not reviewed again, and any part you had no means to test (no test setup, the application cannot start) go in the summary and in the pull request's "Special things to note", in at most three short bullets. Check the published body against your ledger: every remaining finding is there, and an unverified one is named as such.
 
 ## 6. Open the pull request
 
@@ -92,6 +92,6 @@ Write it in the user's language, in this order:
 2. The pull request: its link, the state you observed (open and not merged, unless someone else closed or merged it), the state of its checks, and what still waits on a human. Or why there is none.
 3. What you implemented, and how you split it across sub-agents if you did.
 4. The proof: what you ran or looked at, and what it showed. Name any part you could not test.
-5. The review: number of passes, then findings fixed, dismissed with their reason, remaining with their severity, how many `review-it` refuted itself, and how many fell below the floor. Say when the last fixes were not reviewed again.
+5. The review: number of passes, then findings fixed, dismissed with their reason, remaining with their severity, how many `review-it` refuted itself, and the unverified Lows below the floor. Say when the last fixes were not reviewed again.
 6. Follow-ups: pre-existing findings, and what you declined during the babysit.
 7. The decisions you made alone, and anything you left out or left uncommitted.

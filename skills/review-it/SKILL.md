@@ -1,9 +1,9 @@
 ---
 name: review-it
-description: Review a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verify every finding, and return one report. Use when the user asks to review a pull request, branch, commit, range or uncommitted diff. Reviews code only, never a plain text or spec.
+description: Review a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verify every finding (above an optional severity floor), and return one report. Use when the user asks to review a pull request, branch, commit, range or uncommitted diff. Reviews code only, never a plain text or spec.
 ---
 
-Review a code change with one sub-agent per relevant category, running in parallel. Verify every finding with an independent agent, then merge and report. Change no file in the repository. The only deliverable is the report, written in the user's language. Two things matter: every reported finding is true, and the review finishes fast. Spend agents freely to get both.
+Review a code change with one sub-agent per relevant category, running in parallel. Verify every finding with an independent agent (when the caller sets a severity floor, only those rated at or above it), then merge and report. Change no file in the repository. The only deliverable is the report, written in the user's language. Two things matter: every reported finding is true, and the review finishes fast. Spend agents freely to get both.
 
 ## 1. Resolve the target
 
@@ -37,7 +37,7 @@ When the user asks in plain words for a narrower review ("review the security of
 
 ## 3. Review and verify in a pipeline
 
-Launch every reviewer in one message, in the background, as `general-purpose` agents on the strongest available model. The moment a reviewer returns findings, launch **one verifier per finding** in the background in your very next message, before any other work, without waiting for the other reviewers. A finding with the same cause, trigger, guards and consequence as one already sent joins that verification when it uses the owning category's reference; otherwise verify it once under that reference. A reviewer with no finding needs no verifier, nor does a finding the reviewer rated below the caller's floor: list it in the footer as below the floor, not verified, and leave it out of the verdict. A verified finding keeps its full entry whatever its corrected severity: a Medium a verifier lowers to Low stays a Low in its category section. Relaunch a failed agent once. A reviewer that fails twice makes its category **not covered**; a verifier that fails twice makes its finding UNVERIFIED. While agents run, draft the report sections of categories already verified.
+Launch every reviewer in one message, in the background, as `general-purpose` agents on the strongest available model. The moment a reviewer returns findings, launch **one verifier per finding** in the background in your very next message, before any other work, without waiting for the other reviewers. A finding with the same cause, trigger, guards and consequence as one already sent joins that verification when it uses the owning category's reference; otherwise verify it once under that reference. A reviewer with no finding needs no verifier, nor does a finding the reviewer rated below the caller's floor, unless another category raised the same problem at or above it (then verify it once under the owning reference): list it in the footer as below the floor, not verified, and leave it out of the verdict. A verified finding keeps its full entry whatever its corrected severity: a Medium a verifier lowers to Low stays a Low in its category section. Relaunch a failed agent once. A reviewer that fails twice makes its category **not covered**; a verifier that fails twice makes its finding UNVERIFIED. While agents run, draft the report sections of categories already verified.
 
 Reviewer brief, filled in:
 
@@ -76,7 +76,7 @@ Finding:
 
 ## 4. Merge
 
-1. **Deduplicate** findings with the same cause, trigger, guards and consequence, across all verdicts: keep each problem once, in the category whose Scope owns the cause, and add "also raised by <category>". Keep the severity verified under the owner's reference. When copies got conflicting verdicts or evidence, open the code and settle it yourself; if you cannot, it is UNVERIFIED.
+1. **Deduplicate** findings with the same cause, trigger, guards and consequence, across all verdicts; drop a below-floor copy of a verified finding: keep each problem once, in the category whose Scope owns the cause, and add "also raised by <category>". Keep the severity verified under the owner's reference. When copies got conflicting verdicts or evidence, open the code and settle it yourself; if you cannot, it is UNVERIFIED.
 2. Keep CONFIRMED findings with the verifier's corrections, using its corrected wording verbatim; its NEW or PRE-EXISTING tag decides the section, whatever the reviewer marked. Drop REFUTED ones and count them. Move UNVERIFIED ones to the footer with the missing fact. Open the code yourself for every Critical and High and check each claim it publishes, coverage and scope included, against the evidence before keeping it.
 3. **Cap**, cutting the least severe first: at most 10 findings per category, plus 3 pre-existing ones. Add the agents' cut counts to yours.
 

@@ -32,8 +32,8 @@ Open the file and confirm:
 - The width toggle, and the theme toggle when the page has one, change every variant.
 - The console is clean.
 - The items of `floor.md` that apply at this level hold.
-- Contrast holds for text, control boundaries and focus indicators, in every state the variant draws (checked, unchecked, selected, error), measured on the rendered pair.
-- From level 2, every value each variant renders is on the ground sheet, any departure from a source call site is listed in the note, and each component kept as reused still matches its source call site.
+- Contrast holds for text at every level, and from level 2 for control boundaries and focus indicators too, in every state the variant draws (checked, unchecked, selected, error), measured on the rendered pair.
+- From level 2, once the ground sheet exists (in free mode, once a direction is chosen), every value each variant renders is on it, any departure from a source call site is listed in the note, and each component kept as reused still matches its source call site.
 - The signals the brief asks for are visible at every width without scrolling sideways.
 
 When you cannot open a browser, still run every check you can make by reading the source, report the rendering checks as unverified, and give the path.
