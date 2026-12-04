@@ -49,7 +49,7 @@ Read the diff of the focus files in your scope first, then the diff of your othe
 Report only what the change introduces or worsens, and only what you traced. Pre-existing problems in changed lines: 3 at most, marked PRE-EXISTING.
 When the failure is proven but its impact rests on a fact outside the repository (deployment, data volume, external service), name that fact in Problem and cap the severity at Medium.
 Read-only: edit, write, commit, install, build and run tests nothing.
-When a floor is set and you are unsure whether a finding reaches it, rate it at the floor. Return at most 10 findings, by severity, each in this exact format:
+The floor only decides which findings get verified: still report the ones below it, at their own severity. When unsure whether a finding reaches the floor, rate it at the floor. Return at most 10 findings, by severity, each in this exact format:
 ### <id> <title>
 - Severity: Critical | High | Medium | Low
 - Location: <file:line on the head side; for deleted code, base:file:line>
