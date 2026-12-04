@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: Review a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verify every finding, and return one report.
+description: Review a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verify every finding, and return one report. Use when the user asks to review a pull request, branch, commit, range or uncommitted diff. Reviews code only, never a plain text or spec.
 ---
 
 Review a code change with one sub-agent per relevant category, running in parallel. Verify every finding with an independent agent, then merge and report. Change no file in the repository. The only deliverable is the report, written in the user's language. Two things matter: every reported finding is true, and the review finishes fast. Spend agents freely to get both.
@@ -21,6 +21,7 @@ Then build the **change map** once, so no agent rediscovers it:
 - **Revisions**: base and head from §1; head may be "working tree". Files reviewed whole (rule 3, audits) are marked WHOLE: no base replay, nothing in them is pre-existing. On a working tree, record a fingerprint (`git diff <base> | shasum` plus untracked file hashes); if it differs before you report, rebuild the change map, rerun category selection, launch any newly selected category, and rerun review and verification for every category that read the changed files, or for all when unsure. Discard the superseded results, and recheck the fingerprint once the reruns finish. Every read and search, including callers, tests and config, uses the head: `git show <head>:<path>` and `git grep <pattern> <head>` when the head is not the working tree.
 - **Diffs**: `git diff <base> [<head>] -- <paths>` is the source of truth for changed lines and locations. `git diff -w` is a scanning aid only: a whitespace-only change counts as unchanged once you confirm it preserves behaviour (indentation-sensitive code, YAML and string literals do not).
 - **Files**: every reviewable file with its status (added, modified, deleted, renamed) and changed line counts. Untracked files count as added and are read whole. Convention files (`CLAUDE.md`, `AGENTS.md`). **Intent**: the spec or plan, plus docs and ADRs added or changed in the diff; when they disagree, the change's docs say what is intended.
+- **Focus** and **floor**, only when the caller sets them. Focus: files the reviewers read first, the rest of their scope still reviewed. Floor (`min-severity: Medium`, say): see §3.
 
 ## 2. Select the categories
 
@@ -36,14 +37,14 @@ When the user asks in plain words for a narrower review ("review the security of
 
 ## 3. Review and verify in a pipeline
 
-Launch every reviewer in one message, in the background, as `general-purpose` agents on the strongest available model. The moment a reviewer returns findings, launch **one verifier per finding** in the background in your very next message, before any other work, without waiting for the other reviewers. A finding with the same cause, trigger, guards and consequence as one already sent joins that verification when it uses the owning category's reference; otherwise verify it once under that reference. A reviewer with no finding needs no verifier. Relaunch a failed agent once. A reviewer that fails twice makes its category **not covered**; a verifier that fails twice makes its finding UNVERIFIED. While agents run, draft the report sections of categories already verified.
+Launch every reviewer in one message, in the background, as `general-purpose` agents on the strongest available model. The moment a reviewer returns findings, launch **one verifier per finding** in the background in your very next message, before any other work, without waiting for the other reviewers. A finding with the same cause, trigger, guards and consequence as one already sent joins that verification when it uses the owning category's reference; otherwise verify it once under that reference. A reviewer with no finding needs no verifier, nor does a finding the reviewer rated below the caller's floor: list it in the footer as below the floor, not verified, and leave it out of the verdict. Relaunch a failed agent once. A reviewer that fails twice makes its category **not covered**; a verifier that fails twice makes its finding UNVERIFIED. While agents run, draft the report sections of categories already verified.
 
 Reviewer brief, filled in:
 
 ```
 You review a code change in <repository> for the <CATEGORY> category only. Your files: <scope file list>. Finding ids: <CATEGORY>-<n>.
 Read references/<category>.md in <absolute skill dir> first and follow it.
-Change map: <revisions, how to read the head, diff commands, files>. Conventions: <paths, or "none">. Intent: <spec, plan and changed docs, or "none">.
+Change map: <revisions, how to read the head, diff commands, files>. Focus: <files to read first, or "none">. Conventions: <paths, or "none">. Intent: <spec, plan and changed docs, or "none">.
 Read the diff of your files, then the code around it, one hop out to direct callers and importers. To decide a finding, follow its path as far as needed: upstream validation, guards, middleware, policies, types.
 Report only what the change introduces or worsens, and only what you traced. Pre-existing problems in changed lines: 3 at most, marked PRE-EXISTING.
 When the failure is proven but its impact rests on a fact outside the repository (deployment, data volume, external service), name that fact in Problem and cap the severity at Medium.
@@ -86,7 +87,7 @@ Write it in the conversation, in this order:
 1. **Header**: the target (base and head), the categories run, and each skipped or not covered category with its reason.
 2. **Verdict**: **Block** if any Critical remains, **Ship with fixes** if any High, or any UNVERIFIED finding claimed High or Critical, remains or a category is not covered, **Ship** otherwise. Pre-existing findings do not count. Then the counts per severity.
 3. **One section per category**, the one holding the most severe finding first. Each finding, Low included, shows severity, location (repo-relative `path:line`), problem and the verifier's fix, never dropped (evidence and ids stay internal), by severity, then a "Pre-existing" subsection when there are any.
-4. **Footer**: spec deviations ("intended:" refutations that contradict the spec or plan), the UNVERIFIED findings with the fact each one needs, and the number refuted at verification and cut by the cap.
+4. **Footer**: spec deviations ("intended:" refutations that contradict the spec or plan), the UNVERIFIED findings with the fact each one needs, the findings below the floor (title and location), and the number refuted at verification and cut by the cap.
 
 ## Rules
 

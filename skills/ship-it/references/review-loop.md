@@ -7,6 +7,7 @@ Read this before the first pass of section 4 of `SKILL.md`. For each finding, wo
 - **Intent**: the request and your reading of it. Say in every reviewer and verifier brief that the documentation this change adds is evidence about the change, never intent that overrides the request. This replaces what `review-it` says about docs added in the diff.
 - **Ledger**, from the 2nd pass: every earlier finding with its outcome: fixed and how, refuted by a verifier and why, dismissed and why, remaining and why. Give each an id prefixed with its pass (`P1-UX-2`), assigning one yourself when the report has none. Put the ledger in the change map and say in every reviewer and verifier brief that these are decisions already made, not to be reopened without new evidence. The ledger holds outcomes of findings only: something you merely observed or chose is not a settled point, and must not be used to refute a finding.
 - **Limits** the user set, in every brief.
+- **Focus and floor**, from the 2nd pass. Focus: the files changed since the head the previous pass reviewed (`git diff --name-only <previous head> HEAD`), read first; the whole change stays in review, since a fix can break code it did not touch. Floor: `min-severity: Medium`, since you do not fix a late Low anyway, so `review-it` spends no verifier on one. A finding below the floor is not verified: it is neither fixed nor remaining, and the summary gives only their count.
 
 ## Findings you do not fix
 

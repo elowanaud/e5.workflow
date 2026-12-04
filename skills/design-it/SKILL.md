@@ -1,6 +1,6 @@
 ---
 name: design-it
-description: Design a feature, page, flow or component with the user, one round at a time. Each round is a standalone HTML page with three variants. The user picks one, mixes them or comments, and the rounds go on until they approve. Starts by researching how other products solve the same need. In an existing codebase, reuses its tokens and components and never invents a new style.
+description: Design a feature, page, flow or component with the user, one round at a time. Each round is a standalone HTML page with three variants. The user picks one, mixes them or comments, and the rounds go on until they approve. Starts by researching how other products solve the same need. In an existing codebase, reuses its tokens and components and never invents a new style. Use when the user asks to design, mock up or explore variants of a screen, page, flow or component. Never edits the app's code.
 ---
 
 Design one feature with the user, one round at a time. Each round is one standalone HTML page holding three variants, and the user steers until they approve. Never write into the project and never edit the app's code: every file goes into a temporary folder outside the codebase. Talk to the user in their language.
@@ -39,23 +39,23 @@ Each level loops through rounds until the user approves it. Move to the next lev
 
 ## 4. Build a round
 
-Read `references/rounds.md` for how variants differ and how feedback becomes the next round. Read `references/harness.md` for the page itself. Read the guideline files that the level touches:
+Read `references/rounds.md` for how variants differ and how feedback becomes the next round. Read `references/harness.md` for the page itself. Read the guideline files that the level touches, once per level rather than every round:
 
 | Level | Read in `references/guidelines/` |
 | --- | --- |
 | 1 | `layout.md`, `craft.md` |
-| 2 | Level 1 files, plus `typography.md`, `colors.md`, `surfaces.md`, `writing.md` |
-| 3 | Level 2 files, plus `motion.md`, `accessibility.md` |
+| 2 | Level 1 files, plus `typography.md`, `colors.md`, `surfaces.md`, `writing.md`, `accessibility.md` |
+| 3 | Level 2 files, plus `motion.md` |
 
 Build three variants, labelled A, B and C. They are three different answers on one primary axis, not three tints of one answer. Each one comes with a short note saying how it differs from the others and which researched product it draws from.
 
-From level 2, every variant uses only what the ground sheet holds (in free mode, the sheet exists once a direction is chosen). It reproduces the existing components and marks any new component as new. Before you show it, it must pass the items of `references/floor.md` that apply at this level. Use real, product-shaped content.
+From level 2, every variant uses only what the ground sheet holds (in free mode, the sheet exists once a direction is chosen). It reproduces the existing components and marks any new component as new. Use real, product-shaped content.
 
-Write the round to `round-<N>.html`. Fix it freely until it is shown; once shown, never overwrite it.
+Once the three positions are written down (`references/rounds.md`), build the three variants in parallel, one sub-agent each when your harness has them, as "Building the variants in parallel" in `references/harness.md` says. Write the round to `round-<N>.html`. Fix it freely until it is shown; once shown, never overwrite it.
 
 ## 5. Show it and check
 
-Open the file in the browser or preview tool your harness offers. Check that all three variants render, that every toggle works and that the console is clean. Without a browser, give the file path and say that the rendering is unverified.
+Open the file in the browser or preview tool your harness offers and run every check of "Checks before showing" in `references/harness.md`, the `references/floor.md` items of this level included. Without a browser, give the file path and say that the rendering is unverified.
 
 Then hand over the decision. Give the file path, then a table of each variant with its difference, when it is the right choice and what it costs. Never mark a favourite. Say what the user can do next: pick one, mix parts of several, comment on a precise zone, approve the level, or stop.
 
@@ -82,15 +82,3 @@ End with the following, also saved as `handoff.md` in the run folder:
 - **Open questions**: data the design needs that the product lacks, and assumptions to confirm.
 
 Then offer to implement it. Never start the implementation yourself.
-
-## Before you show a round
-
-| You notice | Fix |
-| --- | --- |
-| A hex, font or spacing value that is not on the ground sheet | Use the nearest token and list it as rounded |
-| An existing component restyled "a bit better" | Reproduce it exactly as the project renders it |
-| Variants that differ only in accent colour or wording | Move one to a different position on the primary axis |
-| Lorem ipsum, three rows, "John Doe" | Real copy and the item count the page will really carry |
-| Level 1 drawn with colours and final type | Greyscale blocks only: structure is the question |
-| A file written inside the project | Move it to the temporary folder |
-| A component noted as reused that differs from its source call site | Note it once, as adapted, with what changed |

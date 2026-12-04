@@ -22,6 +22,17 @@ Each round is one self-contained HTML file showing variants A, B and C side by s
 - **Level 1**: greyscale only, from neutral greys of your choice: the ground sheet applies from level 2. Use blocks at real proportions holding real labels and the real number of items, in the system font, with no component styling, colour, shadow or final type. Structure is the only question.
 - Interactions that matter at the level (an open menu, a hover, a state switch) work with plain CSS or a few lines of inline JS inside the variant. The harness blocks links and form submits so the frame never navigates away: `#id` links still jump and trigger `:target` inside the variant, and `method="dialog"` forms still close their dialog. At level 3, default to a state switcher, one state at a time; draw states side by side only when comparing them is the point. A state switcher must not shrink the variant's viewport: put it in the label above the frame as `<div class="di-group di-jump" data-states>` holding one `<button data-state="<name>">` per state. The harness marks the active button and calls the variant's `window.setState(name)`, which the variant defines.
 
+## Building the variants in parallel
+
+The three variants share nothing but their inputs, so build them at once. First write down, yourself, the set from `rounds.md` (letter, name, position on the axis for each), the round's base (the approved or picked design) and the common changes. Then launch three sub-agents in one message, one per variant. A sub-agent does not read this skill, so each brief stands alone:
+
+- the brief from step 1 of `SKILL.md`, the level, the primary axis, its own position and the two others, so it stays clear of them, and the changes common to all three, which it applies but leaves out of its note (they go once in A's note);
+- the absolute paths of the ground sheet, this file, `floor.md`, `rounds.md` and the guideline files of the level, and the round's base;
+- that it writes one full document to `variant-<letter>.html` in the run folder, as "Inside each variant" says, plus `note-<letter>.md` holding its note in the user's language, and nothing else, never inside the project;
+- that it reports the new components, adapted components and rounded values it used.
+
+Then copy the template, place each document in its block by id, fill the labels and notes, and run the checks below once on the assembled page. Fix any variant that drifts toward another's position or off the ground sheet. Without sub-agents, build the three yourself, one after the other.
+
 ## Checks before showing
 
 Open the file and confirm:
@@ -31,9 +42,20 @@ Open the file and confirm:
 - All three iframes render and none is empty.
 - The width toggle and the theme toggle change every variant.
 - The console is clean.
-- The Layout items of `floor.md` hold.
+- The items of `floor.md` that apply at this level hold, in every state the variant draws (checked, unchecked, selected, error), contrast measured on the rendered pair.
 - Every value each variant renders is on the ground sheet, any departure from a source call site is listed in the note, and each component kept as reused still matches its source call site.
-- Contrast holds for text, control boundaries and focus indicators, in every state the variant draws (checked, unchecked, selected, error), measured on the rendered pair.
 - The signals the brief asks for are visible at every width without scrolling sideways.
 
 When you cannot open a browser, say the rendering is unverified and give the path.
+
+Then scan for these slips, which the checks above miss most often:
+
+| You notice | Fix |
+| --- | --- |
+| A hex, font or spacing value that is not on the ground sheet | Use the nearest token and list it as rounded |
+| An existing component restyled "a bit better" | Reproduce it exactly as the project renders it |
+| Variants that differ only in accent colour or wording | Move one to a different position on the primary axis |
+| Lorem ipsum, three rows, "John Doe" | Real copy and the item count the page will really carry |
+| Level 1 drawn with colours and final type | Greyscale blocks only: structure is the question |
+| A file written inside the project | Move it to the temporary folder |
+| A component noted as reused that differs from its source call site | Note it once, as adapted, with what changed |
