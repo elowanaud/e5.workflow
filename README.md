@@ -42,7 +42,7 @@ The skills chain together, but each one also works on its own.
 
 - **[spec-it](skills/spec-it/SKILL.md)**: turns a request into a complete spec of what is built and how it behaves, through an interview backed by codebase and web research. Writes no code and no file.
 - **[design-it](skills/design-it/SKILL.md)**: designs a feature, page, flow or component with you, one round at a time. Each round is a standalone HTML page with three variants. In an existing codebase, it reuses its tokens and components.
-- **[review-it](skills/review-it/SKILL.md)**: reviews a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verifies every finding, and returns one report. Changes no file.
+- **[review-it](skills/review-it/SKILL.md)**: reviews a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), and returns one report. By default it verifies every distinct finding. If the caller sets a severity floor, it lists problems rated below that floor by every reviewer as unverified. Changes no file.
 - **[ship-it](skills/ship-it/SKILL.md)**: implements a request end to end: implement, test, up to three `review-it` passes, then `to-pr`. Runs only when you say "ship it" or invoke `/ship-it`.
 - **[to-pr](skills/to-pr/SKILL.md)**: creates or updates the GitHub pull request for the current branch, writes its description, attaches visuals when the UI changes, then babysits it until it is ready to merge. Never merges.
 
