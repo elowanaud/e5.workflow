@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Use only when the user says "ship it" or invokes /ship-it.
+description: Use when explicitly asked to "ship it" or when /ship-it is invoked.
 ---
 
 Take the user's request from its current state to an open pull request that is ready to merge: implement, prove, review until clean, then hand the branch to `to-pr`. Never merge.

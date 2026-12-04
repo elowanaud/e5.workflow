@@ -1,6 +1,6 @@
 ---
 name: to-pr
-description: Open, update, or babysit a pull request, or get a branch ready to merge.
+description: Use when asked to open, update, or babysit a PR, or get a branch ready to merge.
 ---
 
 Take a branch whose code is already written to a GitHub pull request that is ready to merge. Writing the feature is not this skill's job: only fix what review and CI require. Always babysit; there is no option to skip it. Never merge.
