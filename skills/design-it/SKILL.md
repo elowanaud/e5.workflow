@@ -51,7 +51,7 @@ Build three variants, labelled A, B and C. They are three different answers on o
 
 From level 2, every variant uses only what the ground sheet holds (in free mode, the sheet exists once a direction is chosen). It reproduces the existing components and marks any new component as new. Use real, product-shaped content.
 
-Once the three positions are written down (`references/rounds.md`), build the three variants in parallel, one sub-agent each when your harness has them, as "Building the variants in parallel" in `references/harness.md` says. Write the round to `round-<N>.html`. Fix it freely until it is shown; once shown, never overwrite it.
+From level 2, once the research is back and the three positions are written down (`references/rounds.md`), build the three variants in parallel, one sub-agent each, whenever your harness has sub-agents, as "Building the variants in parallel" in `references/harness.md` says. Level 1 wireframes are small: build them yourself. Write the round to `round-<N>.html`. Fix it freely until it is shown; once shown, never overwrite it.
 
 ## 5. Show it and check
 

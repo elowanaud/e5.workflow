@@ -55,7 +55,7 @@ Check with `gh api rate_limit --jq .resources.graphql`. If `remaining` is near 0
 
 ## CI failures
 
-Act on the checks of the latest head. Tell repository failures from infrastructure flakes: re-run a flake once and fix a real failure. A fix that is more than a small, in-scope change goes to the user.
+Act on the checks of the latest head. Tell repository failures from infrastructure flakes: re-run a flake once; fix a real failure, commit and push the fix, so the checks run on the new head. A fix that is more than a small, in-scope change goes to the user.
 
 ## Base branch and conflicts
 

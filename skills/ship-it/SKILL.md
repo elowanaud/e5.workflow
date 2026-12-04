@@ -43,7 +43,7 @@ Read `references/review-loop.md` first: it says what to give `review-it`, which 
 
 Pin `BASE` once: the merge base of `HEAD` and the fetched base branch, which is the base of this branch's open pull request when one exists and the default branch otherwise. Then run up to 3 passes:
 
-1. Invoke `review-it` on `<BASE>..HEAD`, so it reviews the whole change every time, fixes from earlier passes included. Give it the intent and, from the 2nd pass, the ledger of earlier outcomes, the focus and the floor `min-severity: Medium`.
+1. Invoke `review-it` on `<BASE>..HEAD`, so it reviews the whole change every time, fixes from earlier passes included. Record the head it reviews. Give it the intent and, from the 2nd pass, the ledger of earlier outcomes, the focus and the floor `min-severity: Medium`.
 2. Sort what it reports:
    - **Confirmed, new**: in the 1st pass, fix it at any severity, Low included. From the 2nd pass, fix Medium and above, and record each Low as remaining. In both cases, unless the reference says not to.
    - **Pre-existing**: do not fix. List it as a follow-up.
