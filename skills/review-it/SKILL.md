@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: Review a code change through parallel sub-agents, one per category (edge cases, security, UX, UI, accessibility, refactor, performance, tests), verify every finding (at or above an optional severity floor), and return one report. Use when the user asks to review a pull request, branch, commit, range or uncommitted diff. Reviews code only, never a plain text or spec.
+description: Review code in a PR, branch, commit, range, or uncommitted diff.
 ---
 
 Review a code change with one sub-agent per relevant category, running in parallel. Verify every finding with an independent agent (when the caller sets a severity floor, only those rated at or above it), then merge and report. Change no file in the repository. The only deliverable is the report, written in the user's language. Two things matter: every reported finding is true, and the review finishes fast. Spend agents freely to get both.

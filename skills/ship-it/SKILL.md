@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Implement the user's request end to end. Implement it, test it, loop review-it for up to three passes (the first fixes every confirmed finding in scope, the next ones Medium and above), then open the pull request with to-pr. Never merges. Use only when the user says "ship it" or invokes /ship-it, never for an ordinary implementation request.
+description: Use only when the user says "ship it" or invokes /ship-it.
 ---
 
 Take the user's request from its current state to an open pull request that is ready to merge: implement, prove, review until clean, then hand the branch to `to-pr`. Never merge.

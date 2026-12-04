@@ -1,6 +1,6 @@
 ---
 name: design-it
-description: Design a feature, page, flow or component with the user, one round at a time. Each round is a standalone HTML page with three variants. The user picks one, mixes them or comments, and the rounds go on until they approve. Starts by researching how other products solve the same need. In an existing codebase, reuses its tokens and components and never invents a new style. Use when the user asks to design, mock up or explore variants of a screen, page, flow or component. Never edits the app's code.
+description: Design, mock up, or explore variants of a screen, page, flow, or component.
 ---
 
 Design one feature with the user, one round at a time. Each round is one standalone HTML page holding three variants, and the user steers until they approve. Never write into the project and never edit the app's code: every file goes into a temporary folder outside the codebase. Talk to the user in their language.
