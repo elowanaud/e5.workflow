@@ -32,7 +32,7 @@ Build every state this way:
 
 - Mark each state's markup with `data-view="<state> [<state>…]"`: the harness shows only the elements whose `data-view` names the current state. For smaller differences, use CSS keyed on the attribute, such as `:root[data-state="loading"] .save { opacity: .6; }`. Neither needs a script, so neither can fail silently.
 - A demonstrated flow moves between states by setting the same attribute (`document.documentElement.dataset.state = "saving"`), never by editing text or classes directly, so the switcher and the flow never disagree. A flow state needs no button. Put progress and result messages inside a `role="status"` region that every state keeps, so screen readers announce them. When a flow hides the focused control, the harness moves focus to the visible element marked `data-focus`, else to the new view: mark the element that should take it.
-- Keep `setState(name)` for what markup cannot do, such as focusing a field. Define it as `window.setState = (name) => { … }`: a `const`, a `let`, a module or a closure is invisible to the harness. Make it reset whatever a flow changed, since the harness cancels timers but undoes nothing.
+- Keep `setState(name)` for what markup cannot do, such as focusing a field. Define it as `window.setState = (name) => { … }`: a `const`, a `let`, a module or a closure is invisible to the harness. Make it reset whatever a flow changed, since the harness cancels timers but undoes nothing. When it throws, the harness calls it again with the previous state, so the same reset undoes the failed call.
 - Every state looks different from every other one. Two states that render the same are one state, or a broken one.
 
 The switcher, in the variant's label on the round page:
@@ -86,10 +86,10 @@ Open the file and confirm:
 
 - Every interaction the variant presents as working does work: a truncated value reaches its full text, a menu opens. A control outside the round's scope is drawn static, and the note says so.
 - After each demonstrated action and in each drawn state, the result holds: the sample data agrees across the page, dependent counts and alerts update, every link still has a target, focus lands on a sensible element, and every text, placeholder included, passes contrast.
-- At level 3, every step of "Testing the states" passes, and no red alert shows above a frame.
+- At level 3, every step of "Testing the states" passes and no red alert shows above a frame, unless the round goes out under that section's two-attempt limit or without a browser, with the warning it requires. Then only the broken states the warning names may show an alert and log errors.
 - All three iframes render and none is empty.
 - The width toggle, and the theme toggle when the page has one, change every variant.
-- The console is clean.
+- The console is clean, apart from the errors of broken states a warning names.
 - The items of `floor.md` that apply at this level hold.
 - Contrast holds for text at every level, and from level 2 for control boundaries and focus indicators too, in every state the variant draws (checked, unchecked, selected, error), measured on the rendered pair.
 - From level 2, every value each variant renders is on the ground sheet (in free mode, before a direction is chosen: on its own direction's set), any departure from a source call site is listed in the note, and each component kept as reused still matches its source call site.
