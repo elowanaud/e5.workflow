@@ -26,22 +26,36 @@ Each round is one self-contained HTML file showing variants A, B and C side by s
 
 At level 3, default to a state switcher, one state at a time; draw states side by side only when comparing them is the point. The switcher must not shrink the variant's viewport: put it in the variant's label, after the note, as `<div class="di-group di-jump" data-states>` holding one `<button type="button" data-state="<name>">` per state. Only a switcher there is wired: never build one inside the frame or in the top bar.
 
-A variant's state is the `data-state` attribute on its `<html>`. On a click, the harness cancels the variant's pending timers and animation frames, so a simulated action still running cannot overwrite the choice. It then sets `data-state`, calls `window.setState(name)` when the variant defines one, and checks that the rendering changed. When the frame cannot be reached, `setState` throws, or nothing visible changed, a red alert appears above the frame and the console logs an error. The marked button follows `data-state`, whoever sets it, and the state survives width and theme toggles.
+A variant's state is the `data-state` attribute on its `<html>`. On a click, the harness cancels the variant's pending timers and animation frames, even those started at load, so a simulated action still running cannot overwrite the choice. It then sets `data-state`, calls `window.setState(name)` when the variant defines one, and checks that the rendering changed. When the frame cannot be reached, `setState` throws, the variant switches away at once, or nothing visible changed, a red alert appears above the frame and the console logs an error. The marked button follows `data-state`, whoever sets it, and the state survives width and theme toggles.
 
 Build every state this way:
 
 - Mark each state's markup with `data-view="<state> [<state>…]"`: the harness shows only the elements whose `data-view` names the current state. For smaller differences, use CSS keyed on the attribute, such as `:root[data-state="loading"] .save { opacity: .6; }`. Neither needs a script, so neither can fail silently.
-- A demonstrated flow moves between states by setting the same attribute (`document.documentElement.dataset.state = "saving"`), never by editing text or classes directly, so the switcher and the flow never disagree. A flow state needs no button.
+- A demonstrated flow moves between states by setting the same attribute (`document.documentElement.dataset.state = "saving"`), never by editing text or classes directly, so the switcher and the flow never disagree. A flow state needs no button. Put progress and result messages inside a `role="status"` region that every state keeps, so screen readers announce them. When a flow hides the focused control, the harness moves focus to the visible element marked `data-focus`, else to the new view: mark the element that should take it.
 - Keep `setState(name)` for what markup cannot do, such as focusing a field. Define it as `window.setState = (name) => { … }`: a `const`, a `let`, a module or a closure is invisible to the harness. Make it reset whatever a flow changed, since the harness cancels timers but undoes nothing.
 - Every state looks different from every other one. Two states that render the same are one state, or a broken one.
+
+The switcher, in the variant's label on the round page:
+
+```html
+<div class="di-group di-jump" data-states>
+  <button type="button" data-state="filled">Filled</button>
+  <button type="button" data-state="empty">Empty</button>
+  <button type="button" data-state="error">Error</button>
+</div>
+```
+
+The variant's body, inside its `<script type="text/html">` block:
 
 ```html
 <body>
   <section data-view="filled saving saved">
     <p>3 invoices</p>
-    <button id="save">Save</button>
-    <p data-view="saving">Saving…</p>
-    <p data-view="saved">Saved</p>
+    <button id="save" data-focus>Save</button>
+    <div role="status">
+      <p data-view="saving">Saving…</p>
+      <p data-view="saved">Saved</p>
+    </div>
   </section>
   <section data-view="empty"><p>No invoices yet.</p></section>
   <section data-view="error"><p>We could not load your invoices. <button>Retry</button></p></section>
