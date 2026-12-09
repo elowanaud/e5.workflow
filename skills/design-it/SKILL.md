@@ -55,7 +55,7 @@ Write the round to `round-<N>.html`. Fix it freely until it is shown; once shown
 
 ## 5. Show it and check
 
-Open the file in the browser or preview tool your harness offers and run every check of "Checks before showing" in `references/harness.md`, the `references/floor.md` items of this level included. Without a browser, run the checks you can make from the source, as that section says, and report the rendering as unverified.
+Open the file in the browser or preview tool your harness offers and run every check of "Checks before showing" in `references/harness.md`, the `references/floor.md` items of this level included. Without a browser, run the checks you can make from the source, as that section says, and report the rendering as unverified. At level 3, never show a round before "Testing the states" in `references/harness.md` has passed or reached its limit of two fix attempts.
 
 Then hand over the decision. Give the file path, then a table of each variant with its difference, when it is the right choice and what it costs. Never mark a favourite. Say what the user can do next: pick one, mix parts of several, comment on a precise zone, approve the level, or stop.
 

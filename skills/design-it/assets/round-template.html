@@ -32,6 +32,8 @@
   .di-label .di-jump { flex-wrap: wrap; align-self: flex-start; }
   .di-name { margin: 0; font-size: 14px; font-weight: 600; }
   .di-note { margin: 0; color: rgb(255 255 255 / 0.62); }
+  /* A state switch or a frame that failed: shown above the frame, never silent. */
+  .di-alert { margin: 4px 0 0; padding: 6px 10px; border-radius: 6px; background: #6b1d1d; color: #fff; }
   /* Canvas follows the frame's color-scheme, so an unpainted area shows the theme's own background. */
   .di-frame { display: block; width: var(--di-width); height: var(--di-height); border: 0; border-radius: 10px; color-scheme: light; background: Canvas; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
   /* Short viewports (zoomed in): a pinned bar would cover too much of the screen. */
@@ -112,6 +114,12 @@
   // How the project switches dark mode: "class:<name>", "attr:<name>", "media" (prefers-color-scheme), or "off".
   // Free mode: "attr:data-theme", with the variants' dark tokens under [data-theme="dark"].
   const DARK_SWITCH = "attr:data-theme";
+  // Shown above a variant's frame, and logged to the console, when its states cannot work. Write them in the user's language.
+  const STATE_MESSAGES = {
+    blocked: "This frame cannot be reached: the preview isolates it, so states, theme and links do not work here. Open the file directly in a browser.",
+    threw: (name, error) => "State \"" + name + "\": setState threw " + error + ".",
+    unchanged: (from, to) => "State \"" + to + "\" looks the same as \"" + from + "\": the switch changed nothing visible.",
+  };
   const checked = (name) => document.querySelector('input[name="' + name + '"]:checked');
   const state = { width: 1280, height: 800, theme: "light", current: "a" };
 
@@ -119,9 +127,11 @@
     const frame = section.querySelector("iframe");
     // Restore the escaped closing script tags of the variant's own scripts.
     frame.srcdoc = document.getElementById("variant-" + section.dataset.variant).textContent.replace(/<\\\/script>/gi, "<\/script>");
+    const variant = { id: section.dataset.variant, section, frame, cancelTimers: () => {} };
     frame.addEventListener("load", () => {
       const doc = frame.contentDocument;
-      if (!doc) return;
+      if (!doc) { showAlert(section, STATE_MESSAGES.blocked); return; }
+      variant.cancelTimers = trackTimers(doc.defaultView);
       applyTheme(frame);
       // A link would navigate the frame away and lose the variant. Even "#x" would: a srcdoc document
       // resolves it against the harness URL. Apply fragments inside the variant instead.
@@ -140,7 +150,7 @@
       }, true);
       doc.addEventListener("keydown", backToVariants);
     });
-    return { id: section.dataset.variant, section, frame };
+    return variant;
   });
 
   function applyTheme(frame) {
@@ -246,19 +256,162 @@
   }
   document.addEventListener("keydown", backToVariants);
 
-  // State switchers above the frames: <div class="di-group di-jump" data-states><button data-state="name">.
+  function showAlert(section, text) {
+    let alert = section.querySelector(".di-alert");
+    if (!text) { if (alert) alert.remove(); return; }
+    if (!alert) {
+      alert = document.createElement("p");
+      alert.className = "di-alert";
+      alert.setAttribute("role", "alert");
+      section.querySelector(".di-label").append(alert);
+    }
+    alert.textContent = text;
+    console.error("design-it · " + section.dataset.variant.toUpperCase() + " · " + text);
+  }
+
+  // Track the variant's timers and animation frames, so a state switch can cancel a simulated action still pending.
+  function trackTimers(view) {
+    const kinds = [["setTimeout", "clearTimeout"], ["setInterval", "clearInterval"], ["requestAnimationFrame", "cancelAnimationFrame"]];
+    const pending = kinds.map(([set, clear]) => {
+      const ids = new Set();
+      const start = view[set].bind(view);
+      const stop = view[clear].bind(view);
+      view[set] = (callback, ...rest) => {
+        if (typeof callback !== "function") return start(callback, ...rest);
+        const id = start(function (...args) {
+          if (set !== "setInterval") ids.delete(id);
+          return callback.apply(this, args);
+        }, ...rest);
+        ids.add(id);
+        return id;
+      };
+      view[clear] = (id) => { ids.delete(id); stop(id); };
+      return () => { ids.forEach(stop); ids.clear(); };
+    });
+    return () => pending.forEach((cancel) => cancel());
+  }
+
+  // What the variant shows: its visible text, and the visible elements with their look.
+  function renderSignature(doc) {
+    const view = doc.defaultView;
+    const parts = [];
+    for (const element of doc.body ? doc.body.querySelectorAll("*") : []) {
+      if (!element.getClientRects().length) continue;
+      const style = view.getComputedStyle(element);
+      if (style.visibility === "hidden") continue;
+      parts.push(element.tagName, style.opacity, style.color, style.backgroundColor, style.borderColor, style.transform,
+        element.disabled ? 1 : 0, element.checked ? 1 : 0, element.value === undefined ? "" : element.value);
+    }
+    return (doc.body ? doc.body.innerText : "") + "\n" + parts.join("|");
+  }
+
+  // Wait until the variant has painted its new state and its finite animations have ended.
+  const nextFrame = () => new Promise((resolve) => { requestAnimationFrame(() => resolve()); setTimeout(resolve, 100); });
+  async function settle(doc) {
+    await nextFrame();
+    await nextFrame();
+    const running = doc.getAnimations().filter((animation) => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity);
+    await Promise.race([
+      Promise.all(running.map((animation) => animation.finished.catch(() => {}))),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
+  }
+
+  // Elements marked data-view="<state> [<state>…]" show only while the variant is in one of those states.
+  function applyViews(doc) {
+    let sheet = doc.getElementById("di-views");
+    if (!sheet) {
+      sheet = doc.createElement("style");
+      sheet.id = "di-views";
+      doc.head.append(sheet);
+    }
+    const name = doc.documentElement.getAttribute("data-state");
+    sheet.textContent = name === null ? "" : '[data-view]:not([data-view~="' + CSS.escape(name) + '"]) { display: none !important; }';
+  }
+
+  // States. A variant's state is data-state on its <html>, whoever sets it: the switcher in its label, or the
+  // variant's own flow. The marked button follows it. A switch that fails shows an alert above the frame.
   document.querySelectorAll(".di-variant [data-states]").forEach((group) => {
-    const frame = group.closest(".di-variant").querySelector("iframe");
+    const variant = variants.find((candidate) => candidate.section === group.closest(".di-variant"));
+    const { section, frame } = variant;
     const buttons = [...group.querySelectorAll("button[data-state]")];
-    const select = (button) => {
-      buttons.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === button)));
-      const view = frame.contentWindow;
-      if (view && typeof view.setState === "function") view.setState(button.dataset.state);
-    };
-    buttons.forEach((button) => button.addEventListener("click", () => select(button)));
-    // Apply the pressed state (or the first one) once the variant has loaded.
-    frame.addEventListener("load", () => select(buttons.find((b) => b.getAttribute("aria-pressed") === "true") || buttons[0]));
+    const mark = (name) => buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.state === name)));
+    let latest = 0;
+
+    async function select(button, initial) {
+      const name = button.dataset.state;
+      const ticket = ++latest;
+      mark(name);
+      const doc = frame.contentDocument;
+      if (!doc) { showAlert(section, STATE_MESSAGES.blocked); return { state: name, error: "frame not reachable" }; }
+      const root = doc.documentElement;
+      const from = root.getAttribute("data-state");
+      const before = initial || from === null || from === name ? null : renderSignature(doc);
+      variant.cancelTimers();
+      root.setAttribute("data-state", name);
+      applyViews(doc);
+      try {
+        if (typeof doc.defaultView.setState === "function") doc.defaultView.setState(name);
+      } catch (error) {
+        showAlert(section, STATE_MESSAGES.threw(name, error));
+        console.error(error);
+        return { state: name, error: "setState threw " + error };
+      }
+      await settle(doc);
+      if (ticket !== latest) return { state: name, superseded: true };
+      if (root.getAttribute("data-state") !== name) return { state: name, error: "data-state became \"" + root.getAttribute("data-state") + "\" right after the switch" };
+      const after = renderSignature(doc);
+      if (before !== null && after === before) {
+        showAlert(section, STATE_MESSAGES.unchanged(from, name));
+        return { state: name, error: "nothing visible changed from \"" + from + "\"" };
+      }
+      if (before !== null || initial) showAlert(section, null);
+      return { state: name, signature: after };
+    }
+
+    variant.states = { buttons, last: Promise.resolve(null) };
+    buttons.forEach((button) => button.addEventListener("click", () => { variant.states.last = select(button, false); }));
+    frame.addEventListener("load", () => {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      // Keep the marked button and the shown views in step when the variant's own flow changes its state.
+      new MutationObserver(() => { mark(doc.documentElement.getAttribute("data-state")); applyViews(doc); })
+        .observe(doc.documentElement, { attributes: true, attributeFilter: ["data-state"] });
+      // Apply the pressed state (or the first one) once the variant has loaded.
+      variant.states.last = select(buttons.find((button) => button.getAttribute("aria-pressed") === "true") || buttons[0], true);
+    });
   });
+
+  // Self-test for the agent: clicks every state button of every variant, as the user would, then back to the first
+  // one it switched from, and reports each problem. Run it once the page has loaded: await diCheckStates().
+  window.diCheckStates = async () => {
+    const results = [];
+    for (const variant of variants) {
+      const result = { variant: variant.id.toUpperCase(), problems: [] };
+      results.push(result);
+      if (!variant.frame.contentDocument) { result.problems.push("frame not reachable"); continue; }
+      if (!variant.states) { result.problems.push("no state switcher in its label"); continue; }
+      const { buttons } = variant.states;
+      await variant.states.last;
+      const start = buttons.find((button) => button.getAttribute("aria-pressed") === "true") || buttons[0];
+      const order = [...buttons.filter((button) => button !== start), start];
+      const seen = new Map();
+      for (const button of order) {
+        const name = button.dataset.state;
+        button.click();
+        const outcome = await variant.states.last;
+        if (outcome.error) { result.problems.push("\"" + name + "\": " + outcome.error); continue; }
+        const root = variant.frame.contentDocument.documentElement;
+        if (root.getAttribute("data-state") !== name) result.problems.push("\"" + name + "\": data-state is \"" + root.getAttribute("data-state") + "\"");
+        if (button.getAttribute("aria-pressed") !== "true") result.problems.push("\"" + name + "\": its button is not marked");
+        const twin = seen.get(outcome.signature);
+        if (twin !== undefined && twin !== name) result.problems.push("\"" + name + "\" renders the same as \"" + twin + "\"");
+        else seen.set(outcome.signature, name);
+      }
+      if (buttons.length < 2) result.problems.push("fewer than two states");
+    }
+    return { ok: results.every((result) => result.problems.length === 0), results };
+  };
   stage.addEventListener("scroll", () => requestAnimationFrame(updateCurrent), { passive: true });
 
   document.querySelectorAll("[data-control] input").forEach((input) => {
