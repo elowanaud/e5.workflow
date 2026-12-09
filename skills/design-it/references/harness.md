@@ -73,7 +73,7 @@ The variant's body, inside its `<script type="text/html">` block:
 
 Before showing a level-3 round, test every state of A, B and C in a browser, in this order:
 
-1. Once the page has loaded, run `await diCheckStates()` in it: in T3 Code with `preview_evaluate`, elsewhere in the browser console or your harness's equivalent. It clicks each state button of each variant as the user would, then returns `ok` and the problems per variant: a frame it cannot reach, a variant without switcher, a `setState` that throws, a switch that changed nothing, two states that render the same.
+1. Once the page has loaded, run `await diCheckStates()` in it: in T3 Code with `preview_evaluate`, elsewhere in the browser console or your harness's equivalent. It clicks each state button of each variant as the user would, then returns `ok` and the problems per variant: a frame it cannot reach, an empty switcher, a `setState` that throws or takes over 3 seconds, a switch that changed nothing, two states that render the same, untracked timers. It marks a variant without switcher `noSwitcher`: that is right only when the variant draws its states side by side on purpose. Then check each drawn state by eye, and steps 2 and 3 apply to its demonstrated actions only.
 2. Click each state button yourself and look at the frame each time (in T3 Code, `preview_act` then a screenshot): it shows the state the button names, and nothing of the previous one remains. The self-test proves that a switch happens, not that it shows the right state.
 3. Start the primary action, switch state while it is pending, and wait longer than the action takes: the chosen state stays.
 4. Toggle the width, and the theme when the page has one: the state stays and the marked button still matches.

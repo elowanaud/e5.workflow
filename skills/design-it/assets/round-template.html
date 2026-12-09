@@ -33,7 +33,7 @@
   .di-name { margin: 0; font-size: 14px; font-weight: 600; }
   .di-note { margin: 0; color: rgb(255 255 255 / 0.62); }
   /* A state switch or a frame that failed: shown above the frame, never silent. */
-  .di-alert { margin: 4px 0 0; padding: 6px 10px; border-radius: 6px; background: #6b1d1d; color: #fff; overflow-wrap: anywhere; max-width: calc(100vw - 48px); }
+  .di-alert { margin: 4px 0 0; padding: 6px 10px; border-radius: 6px; background: #6b1d1d; color: #fff; overflow-wrap: anywhere; max-width: calc(100vw - 48px); max-height: 6.5em; overflow-y: auto; }
   /* Canvas follows the frame's color-scheme, so an unpainted area shows the theme's own background. */
   .di-frame { display: block; width: var(--di-width); height: var(--di-height); border: 0; border-radius: 10px; color-scheme: light; background: Canvas; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
   /* Short viewports (zoomed in): a pinned bar would cover too much of the screen. */
@@ -272,6 +272,7 @@
       alert = document.createElement("p");
       alert.className = "di-alert";
       alert.setAttribute("role", "alert");
+      alert.tabIndex = 0; // A long message scrolls inside the alert: let the keyboard reach it.
       section.querySelector(".di-label").append(alert);
     }
     alert.textContent = text;
@@ -322,9 +323,15 @@
       const box = element.getBoundingClientRect();
       parts.push(Math.round(box.left), Math.round(box.top), Math.round(box.width), Math.round(box.height),
         style.opacity, style.color, style.backgroundColor, style.borderColor, style.transform, style.fill, style.stroke,
+        style.backgroundImage, style.fontWeight, style.fontStyle, style.textDecorationLine,
         element.disabled ? 1 : 0, element.checked ? 1 : 0, element.value === undefined ? "" : element.value,
         // An SVG shape can change (its path, points, radius) within the same box.
         element instanceof view.SVGElement ? [...element.attributes].filter((attribute) => !/^(class|id|style|data-|aria-)/.test(attribute.name)).map((attribute) => attribute.name + "=" + attribute.value).join(" ") : "");
+    }
+    // The page itself: a state can change only the background of <html> or <body>.
+    for (const element of [doc.documentElement, doc.body].filter(Boolean)) {
+      const style = view.getComputedStyle(element);
+      parts.push(style.backgroundColor, style.backgroundImage, style.color);
     }
     return (doc.body ? doc.body.innerText : "") + "\n" + parts.join("|");
   }
@@ -336,12 +343,18 @@
     await nextFrame();
     await nextFrame();
     const remaining = (animation) => animation.effect.getComputedTiming().endTime - (animation.currentTime || 0);
-    const running = doc.getAnimations().filter((animation) => animation.effect && remaining(animation) <= 1000);
+    const running = doc.getAnimations().filter((animation) => animation.effect && animation.playState === "running" && remaining(animation) <= 1000);
     await Promise.race([
       Promise.all(running.map((animation) => animation.finished.catch(() => {}))),
       new Promise((resolve) => setTimeout(resolve, 1000)),
     ]);
   }
+
+  // A setState that never settles (its timer cancelled by a newer switch, say) fails after 3 seconds.
+  const withinLimit = (value) => Promise.race([
+    value,
+    new Promise((resolve, reject) => setTimeout(() => reject(new Error("setState did not finish within 3 s")), 3000)),
+  ]);
 
   // Elements marked data-view="<state> [<state>…]" show only while the variant is in one of those states.
   function applyViews(doc) {
@@ -354,6 +367,10 @@
     const name = doc.documentElement.getAttribute("data-state");
     sheet.textContent = name === null ? "" : '[data-view]:not([data-view~="' + CSS.escape(name) + '"]) { display: none !important; }';
   }
+
+  // The last control focused on the round page itself, outside the frames.
+  let lastPageFocus = null;
+  document.addEventListener("focusin", (event) => { if (!event.target.matches("iframe")) lastPageFocus = event.target; });
 
   // A flow that hides the focused control moves focus into the new view: to its first [data-focus] element that
   // takes focus, else to the view itself, scrolled into sight. Only while the variant has focus, so a click on
@@ -406,17 +423,21 @@
       applyViews(doc);
       try {
         // Await it, so an async setState that rejects fails the switch too.
-        if (typeof view.setState === "function") await view.setState(name);
+        if (typeof view.setState === "function") await withinLimit(view.setState(name));
       } catch (error) {
         if (ticket !== latest) return { state: name, superseded: true };
         restore();
         // Let the variant reset what the failed call changed, by asking it for the previous state again.
+        // It must not take the keyboard focus from where the user has moved on the round page.
+        const wasInFrame = document.activeElement === frame;
         let restored = true;
         try {
-          if (from !== null && typeof view.setState === "function") await view.setState(from);
+          if (from !== null && typeof view.setState === "function") await withinLimit(view.setState(from));
         } catch (again) {
           restored = false;
         }
+        if (!wasInFrame && document.activeElement === frame && lastPageFocus) lastPageFocus.focus();
+        if (ticket !== latest) return { state: name, superseded: true };
         showAlert(section, STATE_MESSAGES.threw(name, error) + (restored ? "" : " " + STATE_MESSAGES.notRestored));
         console.error(error);
         return { state: name, error: "setState threw " + error + (restored ? "" : ", and failed again on \"" + from + "\"") };
@@ -435,11 +456,19 @@
         return { state: name, error: "nothing visible changed from \"" + from + "\"" };
       }
       if ((switching || initial) && (initial || view.__diCancelTimers)) showAlert(section, null);
-      return { state: name, signature: after };
+      return { state: name, signature: after, untracked: !initial && !view.__diCancelTimers };
     }
 
     variant.states = { buttons, last: Promise.resolve(null), measuring: false };
-    buttons.forEach((button) => button.addEventListener("click", () => { variant.states.last = select(button, false); }));
+    // A second click on a state whose switch is still being checked lets that check finish.
+    let pending = null;
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      if (pending && pending.name === button.dataset.state) return;
+      const promise = select(button, false);
+      pending = { name: button.dataset.state, promise };
+      variant.states.last = promise;
+      promise.finally(() => { if (pending && pending.promise === promise) pending = null; });
+    }));
     frame.addEventListener("load", () => {
       const doc = frame.contentDocument;
       if (!doc) return;
@@ -460,7 +489,8 @@
       const result = { variant: variant.id.toUpperCase(), problems: [] };
       results.push(result);
       if (!variant.frame.contentDocument) { result.problems.push("frame not reachable"); continue; }
-      if (!variant.states) { result.problems.push("no state switcher in its label"); continue; }
+      // Without a switcher in its label, the variant draws its states side by side: fine only when that is on purpose.
+      if (!variant.states) { result.noSwitcher = true; continue; }
       const { buttons } = variant.states;
       if (buttons.length < 2) result.problems.push(buttons.length ? "fewer than two states" : "no button[data-state] in its switcher");
       if (!buttons.length) continue;
@@ -474,7 +504,9 @@
           const name = button.dataset.state;
           button.click();
           const outcome = await variant.states.last;
+          if (outcome.superseded) { result.problems.push("\"" + name + "\": interrupted by another click, run the check again"); continue; }
           if (outcome.error) { result.problems.push("\"" + name + "\": " + outcome.error); continue; }
+          if (outcome.untracked) result.problems.push("\"" + name + "\": the variant's timers are not tracked");
           const root = variant.frame.contentDocument.documentElement;
           if (root.getAttribute("data-state") !== name) result.problems.push("\"" + name + "\": data-state is \"" + root.getAttribute("data-state") + "\"");
           if (button.getAttribute("aria-pressed") !== "true") result.problems.push("\"" + name + "\": its button is not marked");
